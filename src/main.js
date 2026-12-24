@@ -209,9 +209,26 @@ function discordApply(){
 }
 ipcMain.on("presence:update",(_e,p)=>{
   if(!p||!p.trackId){presenceData=null;lastPlayingState=false;}
-  else presenceData={trackId:String(p.trackId),name:String(p.name||""),artist:String(p.artist||""),album:String(p.album||""),playing:!!p.playing,progressMs:Number(p.progressMs||0)},lastPlayingState=!!p.playing;
+  else presenceData={trackId:String(p.trackId),name:String(p.name||""),artist:String(p.artist||""),album:String(p.album||""),playing:!!p.playing,progressMs:Number(p.progressMs||0),tempo:Number(p.tempo||0)},lastPlayingState=!!p.playing;
+  presenceReceivedAt=Date.now();
+  publishNowPlaying();
   pushActivity();
 });
+
+/* ---- Now-playing file (DEEZ desktop cat dances to this) ---- */
+const nowPlayingPath=()=>path.join(app.getPath("userData"),"now-playing.json");
+let presenceReceivedAt=0;
+function publishNowPlaying(){
+  const p=presenceData;
+  const data={
+    isPlaying:!!p?.playing&&!!p?.trackId,
+    tempo:p&&Number(p.tempo)>0?Number(p.tempo):0,
+    trackId:p?.trackId||"",
+    progressMs:p?Math.max(0,Math.round(Number(p.progressMs||0)+(p.playing?Date.now()-presenceReceivedAt:0))):0,
+    updatedAt:Date.now()
+  };
+  try{const tmp=nowPlayingPath()+".tmp";fs.writeFileSync(tmp,JSON.stringify(data),"utf8");fs.renameSync(tmp,nowPlayingPath());}catch{}
+}
 
 ipcMain.handle("window:minimize",()=>win?.minimize());
 ipcMain.handle("window:close",()=>win?.close());
@@ -226,7 +243,7 @@ const SLEEP_CHOICES=[0,15,30,45,60];
 ipcMain.handle("settings:get",()=>{const c=readConfig();return{rotationSeconds:Number(c.rotationSeconds||8),compact:!!c.compact,glow:c.glow!==false,rgb:c.rgb!==false,cat:c.cat!==false,lyrics:c.lyrics!==false,sleepMinutes:SLEEP_CHOICES.includes(Number(c.sleepMinutes))?Number(c.sleepMinutes):0,mediaKeys:c.mediaKeys!==false,discord:!!c.discordPresence,discordId:String(c.discordId||""),mini:!!c.mini,pinned:!!c.pinned,startup:app.getLoginItemSettings().openAtLogin};});
 ipcMain.handle("settings:set",(_e,s)=>{const c=readConfig();Object.assign(c,{rotationSeconds:Math.max(3,Math.min(20,Number(s.rotationSeconds||8))),compact:!!s.compact,glow:s.glow!==false,rgb:s.rgb!==false,cat:s.cat!==false,lyrics:s.lyrics!==false,sleepMinutes:SLEEP_CHOICES.includes(Number(s.sleepMinutes))?Number(s.sleepMinutes):0,mediaKeys:s.mediaKeys!==false,discordPresence:!!s.discord,discordId:String(s.discordId||"").trim().slice(0,40),mini:!!s.mini});writeConfig(c);applyMediaKeys();discordApply();return true;});
 
-app.whenReady().then(()=>{createWindow();setupAutoUpdate();applyMediaKeys();discordApply();setInterval(()=>{if(discordWanted()&&!discordSocket&&!discordConnecting)discordConnect();},15000);});
-app.on("will-quit",()=>{try{globalShortcut.unregisterAll();}catch{}if(discordSocket){try{discordSocket.destroy();}catch{}discordSocket=null;}});
+app.whenReady().then(()=>{createWindow();setupAutoUpdate();applyMediaKeys();discordApply();setInterval(()=>{if(discordWanted()&&!discordSocket&&!discordConnecting)discordConnect();},15000);setInterval(()=>{if(presenceData?.playing)publishNowPlaying();},5000);});
+app.on("will-quit",()=>{presenceData=null;publishNowPlaying();try{globalShortcut.unregisterAll();}catch{}if(discordSocket){try{discordSocket.destroy();}catch{}discordSocket=null;}});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
 app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});
