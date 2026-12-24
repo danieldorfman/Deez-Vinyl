@@ -1,6 +1,6 @@
 {
   "name": "deez-vinyl",
-  "version": "6.0.0",
+  "version": "8.7.1",
   "description": "Deez Vinyl X — polished Spotify vinyl desktop player",
   "main": "src/main.js",
   "author": "Deez Vinyl",
@@ -11,16 +11,31 @@
     "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer.js",
     "dist:portable": "electron-builder --win portable --config.artifactName=DeezVinyl-${version}-${arch}-Portable.${ext}"
   },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
   "devDependencies": {
-    "electron": "^39.0.0",
+    "electron": "39.8.10",
     "electron-builder": "^26.0.12"
   },
   "build": {
     "appId": "com.deezvinyl.app",
+    "electronVersion": "39.8.10",
+    "electronDownload": {
+      "mirror": "https://npmmirror.com/mirrors/electron/"
+    },
     "productName": "Deez Vinyl",
     "files": [
       "src/**/*",
-      "package.json"
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "danieldorfman",
+        "repo": "Deez-Vinyl"
+      }
     ],
     "win": {
       "target": [
