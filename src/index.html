@@ -10,86 +10,142 @@
 <main id="app" class="app">
   <header class="titlebar">
     <div class="brand">DEEZ VINYL <small>X</small></div>
-    <div class="window-buttons">
-      <button id="miniBtn" title="מצב מיני" aria-label="מצב מיני"><span class="icon-mini"></span></button>
-      <button id="settingsBtn" title="הגדרות" aria-label="הגדרות"><span class="icon-gear">⚙</span></button>
-      <button id="pinBtn" title="הצמד מעל חלונות" aria-label="הצמד"><span class="icon-pin">◆</span></button>
-      <button id="minBtn" title="מזער" aria-label="מזער">—</button>
-      <button id="closeBtn" title="סגור" aria-label="סגור">×</button>
-    </div>
+    <button id="settingsBtn" class="gear-btn" title="הגדרות" aria-label="הגדרות"><span class="icon-gear">⚙</span></button>
   </header>
 
+  <button id="updateBanner" class="update-banner hidden">יש עדכון — לחץ להתקנה</button>
+
   <section id="setup" class="setup hidden">
-    <h1>חיבור ל־Spotify</h1>
-    <p>הדבק את ה־Client ID מאפליקציית Spotify Developer שלך.</p>
-    <input id="clientId" dir="ltr" placeholder="Spotify Client ID">
-    <div class="redirect">Redirect URI:<br><code id="redirectUri"></code></div>
-    <button id="connectBtn" class="primary">התחבר ל־Spotify</button>
-    <p id="setupStatus" class="status"></p>
+    <div class="setup-card">
+      <div class="setup-disc" aria-hidden="true"><div class="setup-disc-hole"></div></div>
+      <h1>חיבור ל־Spotify</h1>
+      <p>הדבק את ה־Client ID מאפליקציית Spotify Developer שלך.</p>
+      <input id="clientId" dir="ltr" placeholder="Spotify Client ID">
+      <div class="redirect">Redirect URI:<br><code id="redirectUri"></code></div>
+      <button id="connectBtn" class="primary">התחבר ל־Spotify</button>
+      <p id="setupStatus" class="status"></p>
+    </div>
   </section>
 
   <section id="player" class="player hidden">
-    <div class="deck">
-      <div id="glow" class="glow"></div>
-      <div id="vinyl" class="vinyl paused">
-        <img id="cover" alt="עטיפת אלבום">
-        <div class="grooves"></div>
-        <div class="label-hole"></div>
-        <div class="shine"></div>
+    <div class="main-row">
+      <div class="stage">
+        <div class="deck">
+          <div class="platter">
+            <div class="platter-disc" aria-hidden="true"></div>
+            <div id="rgbRing" class="rgb-ring" aria-hidden="true"></div>
+            <div id="glow" class="glow"></div>
+            <div id="vinyl" class="vinyl paused">
+              <img id="cover" alt="עטיפת אלבום">
+              <div class="grooves"></div>
+              <div class="label-hole"></div>
+              <div class="shine"></div>
+            </div>
+            <div id="tonearm" class="tonearm parked">
+              <div class="ta-lift">
+                <div class="ta-weight"></div>
+                <div class="ta-arm"><div class="ta-head"><div class="ta-needle"></div></div></div>
+              </div>
+              <div class="ta-pivot"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="meta">
+          <div class="marquee"><h2 id="track">אין שיר פעיל</h2></div>
+          <div class="artist-line">
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <div class="marquee"><p id="artist">פתח את Spotify והפעל שיר</p></div>
+          </div>
+        </div>
       </div>
-      <div id="tonearm" class="tonearm paused">
-        <div class="arm"></div><div class="needle"></div>
+
+      <aside id="lyricsPanel" class="lyrics-panel">
+        <div class="lyrics-head">
+          <div class="lyrics-tabs" role="tablist">
+            <button id="tabLyrics" class="lyrics-tab on" role="tab" aria-selected="true">♪ LYRICS</button>
+            <button id="tabQueue" class="lyrics-tab" role="tab" aria-selected="false">QUEUE</button>
+          </div>
+          <span class="lyrics-source">LRCLIB</span>
+        </div>
+        <div id="lyrics" class="lyrics"><div id="lyricsLines" class="lyrics-lines"></div></div>
+        <p id="lyricsEmpty" class="lyrics-empty hidden">אין מילים זמינות לשיר הזה</p>
+        <div id="queueView" class="lyrics queue-view hidden"><div id="queueLines" class="queue-lines"></div></div>
+        <p id="queueEmpty" class="lyrics-empty hidden">אין שירים בתור</p>
+      </aside>
+    </div>
+
+    <div class="transport">
+      <div id="sleepChip" class="sleep-chip hidden">💤 0:00</div>
+      <div class="progress-row">
+        <span id="current">0:00</span>
+        <input id="progress" type="range" min="0" max="1000" value="0">
+        <span id="duration">0:00</span>
       </div>
-    </div>
 
-    <div class="meta">
-      <div class="marquee"><h2 id="track">אין שיר פעיל</h2></div>
-      <div class="marquee"><p id="artist">פתח את Spotify והפעל שיר</p></div>
-    </div>
+      <div class="controls-line">
+        <div class="controls">
+          <button id="prevBtn" class="control" aria-label="הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6V6zm3.5 6 8.5 6V6z"/></svg></button>
+          <button id="playBtn" class="play" aria-label="נגן"><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+          <button id="nextBtn" class="control" aria-label="הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2V6zM6 18l8.5-6L6 6v12z"/></svg></button>
+        </div>
+      </div>
 
-    <div class="progress-row">
-      <span id="current">0:00</span>
-      <input id="progress" type="range" min="0" max="1000" value="0">
-      <span id="duration">0:00</span>
+      <div class="volume-row">
+        <span class="speaker" aria-hidden="true">🔊</span>
+        <input id="volume" type="range" min="0" max="100" value="50">
+        <span id="volumeValue" class="volume-value">50%</span>
+      </div>
+      <p id="error" class="status"></p>
     </div>
-
-    <div class="secondary-controls">
-      <button id="shuffleBtn" title="Shuffle" aria-label="Shuffle">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.3c3.9 0 5.1 10 9 10H21m-4-4 4 4-4 4M3 17h3.3c1.8 0 3-2.2 4.2-4.6M15.3 7H21m-4-4 4 4-4 4"/></svg>
-      </button>
-      <button id="likeBtn" title="שמור שיר" aria-label="שמור שיר" class="heart-btn">♡</button>
-      <button id="repeatBtn" title="Repeat" aria-label="Repeat">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M21 6H8a5 5 0 0 0-5 5m4 11-4-4 4-4M3 18h13a5 5 0 0 0 5-5"/><text id="repeatOne" x="12" y="15" text-anchor="middle">1</text></svg>
-      </button>
-    </div>
-
-    <div class="controls">
-      <button id="prevBtn" class="control" aria-label="הקודם"><span class="prev-icon"></span></button>
-      <button id="playBtn" class="play" aria-label="נגן">▶</button>
-      <button id="nextBtn" class="control" aria-label="הבא"><span class="next-icon"></span></button>
-    </div>
-
-    <div class="volume-row">
-      <span class="speaker" aria-hidden="true">🔊</span>
-      <input id="volume" type="range" min="0" max="100" value="50">
-      <span id="volumeValue" class="volume-value">50%</span>
-      <button id="disconnectBtn" class="text-btn">התנתק</button>
-    </div>
-
-    <div class="device-row">
-      <select id="deviceSelect"></select>
-      <button id="refreshDevicesBtn" class="small-btn">רענן</button>
-      <button id="useDeviceBtn" class="small-btn primary-small">נגן כאן</button>
-    </div>
-    <p id="error" class="status"></p>
   </section>
 
   <section id="settingsPanel" class="settings-panel hidden">
     <div class="settings-card">
       <div class="settings-heading"><h3>הגדרות</h3><button id="closeSettingsBtn" class="close-settings">×</button></div>
-      <label>מהירות סיבוב<input id="rotationSpeed" type="range" min="3" max="20" value="8"></label>
+
+      <h4 class="settings-section">ניגון</h4>
+      <div class="set-row"><span>שאפל</span><button id="shuffleBtn" class="set-btn state-btn" title="Shuffle" aria-label="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.3c3.9 0 5.1 10 9 10H21m-4-4 4 4-4 4M3 17h3.3c1.8 0 3-2.2 4.2-4.6M15.3 7H21m-4-4 4 4-4 4"/></svg></button></div>
+      <div class="set-row"><span>לופ</span><button id="repeatBtn" class="set-btn state-btn" title="Repeat" aria-label="Repeat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M21 6H8a5 5 0 0 0-5 5m4 11-4-4 4-4M3 18h13a5 5 0 0 0 5-5"/></svg><span id="repeatOne" class="repeat-one">1</span></button></div>
+      <div class="set-row"><span>שמור שיר</span><button id="likeBtn" class="set-btn heart-btn" title="שמור שיר" aria-label="שמור שיר">♡</button></div>
+      <div class="set-row"><span>הצגת מילים</span><button id="lyricsBtn" class="set-btn state-btn lyrics-btn" title="הצג / הסתר מילים" aria-label="הצג או הסתר מילים" aria-pressed="true">♪</button></div>
+
+      <h4 class="settings-section">תצוגה</h4>
+      <label class="toggle-row"><span>טבעת RGB</span><input id="rgbToggle" type="checkbox" checked></label>
       <label class="toggle-row"><span>זוהר דינמי</span><input id="glowToggle" type="checkbox" checked></label>
       <label class="toggle-row"><span>מצב קומפקטי</span><input id="compactToggle" type="checkbox"></label>
+      <label>מהירות סיבוב<input id="rotationSpeed" type="range" min="3" max="20" value="8"></label>
+
+      <h4 class="settings-section">חלון</h4>
+      <div class="set-row"><span>מצב מיני</span><button id="miniBtn" class="set-btn state-btn" title="מצב מיני" aria-label="מצב מיני"><span class="icon-mini"></span></button></div>
+      <div class="set-row"><span>הצמד מעל חלונות</span><button id="pinBtn" class="set-btn state-btn" title="הצמד מעל חלונות" aria-label="הצמד"><span class="icon-pin">◆</span></button></div>
+      <div class="set-actions">
+        <button id="minBtn" class="small-btn">מזער</button>
+        <button id="closeBtn" class="small-btn danger">סגור</button>
+      </div>
+
+      <h4 class="settings-section">טיימר שינה</h4>
+      <div id="sleepChips" class="sleep-chips">
+        <button class="chip" data-min="0">כבוי</button>
+        <button class="chip" data-min="15">15 דקות</button>
+        <button class="chip" data-min="30">30 דקות</button>
+        <button class="chip" data-min="45">45 דקות</button>
+        <button class="chip" data-min="60">60 דקות</button>
+      </div>
+
+      <h4 class="settings-section">חיבור</h4>
+      <div class="device-row">
+        <select id="deviceSelect"></select>
+        <button id="refreshDevicesBtn" class="small-btn">רענן</button>
+        <button id="useDeviceBtn" class="small-btn primary-small">נגן כאן</button>
+      </div>
+      <label class="toggle-row"><span>Discord Rich Presence</span><input id="discordToggle" type="checkbox"></label>
+      <input id="discordId" class="set-input" dir="ltr" placeholder="Discord Application ID">
+      <p class="set-note">מזהה אפליקציה מ־discord.dev — בלעדיו הנוכחות לא תפעל.</p>
+      <label class="toggle-row"><span>מקשי מדיה</span><input id="mediaKeysToggle" type="checkbox" checked></label>
+      <button id="disconnectBtn" class="text-btn disconnect-btn">התנתק</button>
+
+      <h4 class="settings-section">מערכת</h4>
       <label class="toggle-row"><span>הפעלה עם Windows</span><input id="startupToggle" type="checkbox"></label>
       <div class="settings-actions">
         <button id="openLogsBtn" class="small-btn">פתח לוגים</button>
