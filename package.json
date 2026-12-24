@@ -1,6 +1,6 @@
 {
   "name": "deez-vinyl",
-  "version": "8.7.1",
+  "version": "8.8.0",
   "description": "Deez Vinyl X — polished Spotify vinyl desktop player",
   "main": "src/main.js",
   "author": "Deez Vinyl",
